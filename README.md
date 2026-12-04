@@ -1,111 +1,171 @@
-```bash
-cat << 'EOF' > README.md
-# Monitoreo de Alimento en Silos - App Android
+Monitoreo de Alimento en Silos
 
-Proyecto correspondiente a la asignatura **DSY1105 · Desarrollo de Aplicaciones Móviles** (Duoc UC - Sede Melipilla).
+Aplicación móvil Android
 
-## 👥 Integrantes
-- **Alam Cueto**
-- **Francesca Valencia**
-- **Docente:** Fernando Sepúlveda
+Proyecto desarrollado en el marco de la asignatura DSY1105 – Desarrollo de Aplicaciones Móviles, correspondiente a Duoc UC, sede Melipilla.
 
----
+⸻
 
-## 📱 Descripción del Proyecto
-Aplicación móvil desarrollada para operarios, supervisores y jefaturas de empresas del sector agroalimentario. Permite monitorear el nivel de inventario en silos por granja, registrar cargas y consumos en tiempo real sincronizados con un microservicio REST, consultar condiciones meteorológicas en terreno y operar en zonas con conectividad limitada (Offline-First) mediante persistencia local.
+1. Información del Proyecto
 
----
+Integrantes
 
-## 🛠️ Stack Tecnológico
-- **Lenguaje:** Kotlin
-- **UI:** Jetpack Compose / Material Design 3
-- **Arquitectura:** MVVM (Model-View-ViewModel) + Clean Architecture (por capas)
-- **Persistencia Local:** Room Database
-- **Consumo de APIs:** Retrofit 2 + OkHttp (Microservicio propio + API externa Open-Meteo)
-- **Pruebas Unitarias:** JUnit 5, Kotest, MockK y Kotlinx Coroutines Test (>80% de cobertura en lógica de negocio)
-- **Mínimo SDK Soportado:** API 24 (Android 7.0)
+* Alam Cueto
+* Francesca Valencia
 
----
+Docente: Fernando Sepúlveda
+Institución: Duoc UC – Sede Melipilla
 
-## 🌐 Integración de Servicios (APIs)
-1. **Microservicio Propio (Spring Boot 3.4.3 + H2):**
-   - Operaciones CRUD completas (`GET`, `POST`, `PUT`, `DELETE`) sobre el recurso `/api/silos`.
-   - Conectado desde el emulador Android mediante `http://10.0.2.2:8080/`.
-   - Código fuente disponible en la rama [`backend`](https://github.com/FranSujey/monitoreo-silos/tree/backend) de este repositorio.
-2. **API Externa de Clima (Open-Meteo):**
-   - Consulta meteorológica desacoplada (`https://api.open-meteo.com/v1/forecast`) para visualizar temperatura y estado climático por granja sin interferir con el flujo de inventario.
+⸻
 
----
+2. Descripción General
 
-## 🏗️ Estructura del Proyecto
-- `app/src/main/`:
-  - `data/`: Entidades de Room, DAOs, instancias Retrofit (`BackendRetrofitInstance`, `ClimaRetrofitInstance`), DTOs y Repositorios (`SiloRepository`).
-  - `domain/`: Casos de uso y modelos de dominio.
-  - `ui/`: ViewModels (`SiloViewModel`, `AuthViewModel`), Pantallas (Compose Screens) y Componentes reutilizables.
-  - `util/`: Clases auxiliares, validaciones y gestores de red.
-- `app/src/test/`: Suite de pruebas unitarias para ViewModels y Repositorios.
-- `apk_firmado/`: Entregable de producción (`app-release.apk`) junto con su keystore de firma (`monitoreo_silos.jks`).
+Monitoreo de Alimento en Silos es una aplicación móvil diseñada para optimizar la gestión y supervisión de inventarios de alimento en empresas del sector agroalimentario.
 
----
+La plataforma está orientada a operarios, supervisores y jefaturas, proporcionando herramientas para consultar los niveles de inventario de los silos, gestionar movimientos de carga y consumo, y supervisar las condiciones operacionales de cada granja.
 
-## 📦 APK Firmado
-El archivo instalable firmado para distribución se encuentra dentro del repositorio en:
-- **APK Release:** `apk_firmado/app-release.apk`
-- **Llave de firma:** `apk_firmado/monitoreo_silos.jks` (configurada en `signingConfigs` de `app/build.gradle.kts`).
+La aplicación incorpora sincronización de datos mediante un microservicio REST, consulta de información meteorológica a través de una API externa y persistencia local para facilitar su funcionamiento en entornos con conectividad limitada, bajo un enfoque Offline-First.
 
----
+⸻
 
-## 🧪 Ejecución de Pruebas Unitarias
-Para verificar la cobertura de pruebas unitarias sobre ViewModels y Repositorios:
-```bash
+3. Tecnologías y Herramientas
+
+Categoría	Tecnología
+Lenguaje de programación	Kotlin
+Interfaz de usuario	Jetpack Compose
+Sistema de diseño	Material Design 3
+Arquitectura	MVVM + Clean Architecture
+Base de datos local	Room Database
+Comunicación HTTP	Retrofit 2 + OkHttp
+Backend	Spring Boot 3.4.3
+Base de datos del backend	H2
+API meteorológica	Open-Meteo
+Pruebas unitarias	JUnit 5, Kotest y MockK
+Pruebas asíncronas	Kotlinx Coroutines Test
+SDK mínimo	Android API 24 (Android 7.0)
+
+La arquitectura se organiza por capas, favoreciendo la separación de responsabilidades, la mantenibilidad y la escalabilidad del proyecto.
+
+⸻
+
+4. Integración de Servicios Externos
+
+La aplicación contempla la comunicación con servicios externos para complementar la gestión de inventario.
+
+4.1. Microservicio REST propio
+
+Desarrollado mediante Spring Boot 3.4.3, utilizando H2 como sistema de almacenamiento.
+
+Principales características:
+
+* Operaciones CRUD sobre el recurso /api/silos.
+* Implementación de métodos HTTP GET, POST, PUT y DELETE.
+* Comunicación entre la aplicación Android y el servidor mediante Retrofit.
+* Conexión desde el emulador Android a través de http://10.0.2.2:8080/.
+
+El código fuente del backend se encuentra disponible en la rama backend del repositorio.
+
+4.2. API meteorológica Open-Meteo
+
+Integración con el servicio externo Open-Meteo para obtener información meteorológica relevante para las operaciones en terreno.
+
+Endpoint utilizado:
+
+https://api.open-meteo.com/v1/forecast
+
+Permite consultar información como:
+
+* Temperatura.
+* Condiciones meteorológicas.
+* Información climática asociada a cada granja.
+
+La integración se encuentra desacoplada del módulo de inventario, evitando interferencias entre ambos servicios.
+
+⸻
+
+5. Estructura del Proyecto
+
+La organización del código fuente sigue una estructura modular basada en la separación de responsabilidades.
+
+app/
+└── src/
+    ├── main/
+    │   ├── java/
+    │   │   └── com/example/monitoreo_silos/
+    │   │       ├── data/
+    │   │       │   ├── local/
+    │   │       │   ├── remote/
+    │   │       │   └── repository/
+    │   │       │
+    │   │       ├── domain/
+    │   │       │   ├── model/
+    │   │       │   └── usecase/
+    │   │       │
+    │   │       ├── ui/
+    │   │       │   ├── screens/
+    │   │       │   ├── components/
+    │   │       │   └── viewmodel/
+    │   │       │
+    │   │       └── util/
+    │   │
+    │   └── AndroidManifest.xml
+    │
+    └── test/
+        └── java/
+            └── ...
+
+Descripción de los principales módulos:
+
+* data/: Gestiona el acceso y almacenamiento de información, incluyendo entidades Room, DAO, servicios Retrofit, DTO y repositorios.
+* domain/: Contiene los modelos de dominio y casos de uso asociados a la lógica de negocio.
+* ui/: Implementa las interfaces mediante Jetpack Compose, incluyendo pantallas, componentes reutilizables y ViewModels.
+* util/: Agrupa herramientas auxiliares, validaciones y utilidades relacionadas con la aplicación.
+* test/: Contiene las pruebas unitarias destinadas a verificar el comportamiento de los componentes de la aplicación.
+
+⸻
+
+6. Distribución de la Aplicación (APK)
+
+Se incluye una versión firmada de la aplicación para facilitar su instalación y evaluación.
+
+Los archivos se encuentran en el directorio apk_firmado/:
+
+Archivo	Descripción
+app-release.apk	Paquete instalable de la aplicación Android.
+monitoreo_silos.jks	Almacén de claves utilizado para la firma de la aplicación.
+
+Nota de seguridad: El archivo keystore y sus credenciales de acceso deben mantenerse protegidos y no publicarse en repositorios públicos. Para la distribución, se recomienda gestionar las claves mediante mecanismos seguros.
+
+⸻
+
+7. Ejecución de Pruebas Unitarias
+
+El proyecto incorpora pruebas unitarias orientadas a verificar el comportamiento de los ViewModels y repositorios, utilizando herramientas como JUnit 5, Kotest, MockK y Kotlinx Coroutines Test.
+
+Para ejecutar la suite de pruebas desde la terminal, utilizar:
+
 ./gradlew testDebugUnitTest
 
-```
+Este comando permite ejecutar las pruebas unitarias correspondientes a la variante de depuración del proyecto.
 
----
+⸻
 
-## 🚀 Cómo ejecutar el proyecto
+8. Consideraciones de Ejecución
 
-1. Clonar el repositorio y ubicarse en la rama principal del frontend:
-```bash
-git clone -b gamma [https://github.com/FranSujey/monitoreo-silos.git](https://github.com/FranSujey/monitoreo-silos.git)
+Para trabajar con el proyecto se requiere:
 
-```
+* Android Studio.
+* JDK compatible con la configuración de Gradle.
+* Android SDK con las herramientas correspondientes.
+* Un emulador Android o dispositivo físico.
+* Conectividad a Internet para acceder a los servicios externos.
 
+La dirección 10.0.2.2 corresponde al mecanismo de acceso del emulador Android al servidor local del equipo anfitrión. Para ejecutar el backend desde otro entorno, se deberá ajustar la dirección base de conexión.
 
-2. Levantar el backend Spring Boot en puerto `8080` (disponible en la rama `backend` mediante `./mvnw spring-boot:run`).
-3. Abrir el proyecto frontend en **Android Studio**, sincronizar Gradle y ejecutar en un emulador o dispositivo físico con API 24+.
-EOF
+⸻
 
-echo "=== 1. Subiendo Frontend (rama gamma) ==="
-git checkout -- .kotlin/ 2>/dev/null || true
-git add README.md apk_firmado/ app/build.gradle.kts app/src/ gradle/libs.versions.toml
-git commit -m "Feat: pruebas unitarias >80%, CRUD Spring Boot, API clima, APK firmado y README" || true
-git push origin gamma
+9. Objetivo del Proyecto
 
-echo "=== 2. Subiendo Backend (rama backend) ==="
-if [ -d "../monitoreo-silos-back" ]; then
-(
-cd ../monitoreo-silos-back
-git add pom.xml src/
-git commit -m "Feat: Spring Boot 3.4.3 con H2, CRUD REST y Swagger UI" || true
-git push origin backend
-)
-elif [ -d "$HOME/Desktop/monitoreo-silos-back" ]; then
-(
-cd "$HOME/Desktop/monitoreo-silos-back"
-git add pom.xml src/
-git commit -m "Feat: Spring Boot 3.4.3 con H2, CRUD REST y Swagger UI" || true
-git push origin backend
-)
-else
-echo "No se encontró monitoreo-silos-back automáticamente; verifica su ruta."
-fi
+Desarrollar una solución móvil que facilite el control de inventario de alimento en silos, mejorando la disponibilidad de información, la supervisión de recursos y la gestión de operaciones en empresas del sector agroalimentario.
 
-echo "=== Proceso finalizado ==="
-
-```
-
-Al terminar, revisa en GitHub (`[https://github.com/FranSujey/monitoreo-silos](https://github.com/FranSujey/monitoreo-silos)`) que tanto la rama `gamma` como la rama `backend` muestren el último commit recién subido.
-
-```
+Duoc UC | Desarrollo de Aplicaciones Móviles | 2025
