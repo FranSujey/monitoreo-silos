@@ -1,5 +1,4 @@
 ```bash
-cat << 'EOF' > README.md
 # Monitoreo de Alimento en Silos - App Android
 
 Proyecto correspondiente a la asignatura **DSY1105 · Desarrollo de Aplicaciones Móviles** (Duoc UC - Sede Melipilla).
@@ -72,7 +71,7 @@ git clone -b gamma [https://github.com/FranSujey/monitoreo-silos.git](https://gi
 
 ```
 
-
+```bash
 2. Levantar el backend Spring Boot en puerto `8080` (disponible en la rama `backend` mediante `./mvnw spring-boot:run`).
 3. Abrir el proyecto frontend en **Android Studio**, sincronizar Gradle y ejecutar en un emulador o dispositivo físico con API 24+.
 EOF
@@ -106,6 +105,7 @@ echo "=== Proceso finalizado ==="
 
 ```
 
+```bash
 Al terminar, revisa en GitHub (`[https://github.com/FranSujey/monitoreo-silos](https://github.com/FranSujey/monitoreo-silos)`) que tanto la rama `gamma` como la rama `backend` muestren el último commit recién subido.
 
 ```
