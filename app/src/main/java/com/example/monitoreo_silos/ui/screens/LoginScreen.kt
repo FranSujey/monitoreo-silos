@@ -30,9 +30,7 @@ import com.example.monitoreo_silos.ui.viewmodel.AuthViewModel
 fun LoginScreen(
     authViewModel: AuthViewModel,
     onLoginSuccess: () -> Unit,
-    onNavigateToRegister: () -> Unit,
-    onNavigateToCamara: () -> Unit,
-    onNavigateToPruebaScreen: () -> Unit
+    onNavigateToRegister: () -> Unit
 ) {
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -167,27 +165,10 @@ fun LoginScreen(
                 TextButton(onClick = onNavigateToRegister) {
                     Text(
                         text = "¿No tienes cuenta? Regístrate",
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
-
-
-                //Enlace a cámara
-                TextButton(onClick = onNavigateToCamara) {
-                    Text(
-                        text = "Abrir cámara",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
-                // Enlace a Prueba
-                TextButton(onClick = onNavigateToPruebaScreen) {
-                    Text(
-                        text = "Prueba",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-
             }
         }
     }

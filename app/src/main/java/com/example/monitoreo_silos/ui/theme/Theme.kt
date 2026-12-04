@@ -1,54 +1,48 @@
 package com.example.monitoreo_silos.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = VerdeBosque80,
+    onPrimary = VerdeBosqueDark,
+    primaryContainer = VerdeBosquePrimary,
+    onPrimaryContainer = VerdeSalviaContainer,
+    secondary = VerdeOliva80,
+    background = FondoOscuro,
+    surface = SuperficieOscura,
+    surfaceVariant = Color(0xFF263028),
+    onBackground = Color(0xFFE2E8E3),
+    onSurface = Color(0xFFE2E8E3)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = VerdeBosquePrimary,
     onPrimary = Color.White,
+    primaryContainer = VerdeSalviaContainer,
+    onPrimaryContainer = OnVerdeSalvia,
+    secondary = VerdeOlivaSecondary,
     onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    background = ArenaClaroBackground,
+    surface = BlancoTarjetaSurface,
+    surfaceVariant = VerdeSalviaContainer,
+    onBackground = TextoPrincipal,
+    onSurface = TextoPrincipal,
+    onSurfaceVariant = TextoSecundario,
+    outline = GrisBordeSuave
 )
 
 @Composable
 fun MonitoreoSilosTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false, // Fijo en false para mantener la identidad visual
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,

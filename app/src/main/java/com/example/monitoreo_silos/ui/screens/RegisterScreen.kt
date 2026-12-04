@@ -42,7 +42,7 @@ fun RegisterScreen(
     var email by remember { mutableStateOf("") }
     var errorNombre by remember { mutableStateOf<String?>(null) }
 
-    val roles = listOf("OPERARIO", "SUPERVISOR", "JEFATURA")
+    val roles = listOf("OPERARIO", "SUPERVISOR", "JEFATURA", "MANTENIMIENTO")
     var selectedRol by remember { mutableStateOf(roles[0]) }
     var expanded by remember { mutableStateOf(false) }
 

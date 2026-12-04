@@ -1,65 +1,74 @@
 package com.example.monitoreo_silos.ui.screens
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.monitoreo_silos.data.local.SiloEntity
+import com.example.monitoreo_silos.ui.components.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminDashboardScreen(
     silos: List<SiloEntity>,
+    nombreUsuario: String = "Usuario",
+    rolUsuario: String = "JEFATURA",
+    temperaturaActual: String = "--°C",
+    reportesJefatura: List<String> = emptyList(),
+    onAgregarReporteJefatura: (String) -> Unit = {},
+    onAbrirCamara: () -> Unit = {},
+    onSiloClick: (SiloEntity) -> Unit = {},
     onAgregarSilo: (SiloEntity) -> Unit,
     onCerrarSesion: () -> Unit
 ) {
+    val esJefatura = rolUsuario == "JEFATURA"
     var mostrarModalCrear by remember { mutableStateOf(false) }
+    var mostrarModalObservacion by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Panel de Control - Jefatura",
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                actions = {
-                    IconButton(onClick = onCerrarSesion) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                            contentDescription = "Cerrar sesión"
-                        )
-                    }
-                }
+            BarraSuperiorCompacta(
+                rol = rolUsuario,
+                usuario = nombreUsuario,
+                clima = temperaturaActual,
+                onAbrirCamara = onAbrirCamara,
+                onCerrarSesion = onCerrarSesion
             )
         },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = { mostrarModalCrear = true },
-                icon = {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                },
-                text = {
-                    Text("Agregar silo")
-                }
-            )
+            if (esJefatura) {
+                // Jefatura redacta Reportes y Mejoras (no crea silos)
+                ExtendedFloatingActionButton(
+                    onClick = { mostrarModalObservacion = true },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = RoundedCornerShape(14.dp),
+                    icon = { Icon(Icons.Default.EditNote, contentDescription = null) },
+                    text = { Text("Reporte / Mejora", fontWeight = FontWeight.SemiBold) }
+                )
+            } else {
+                // Supervisor crea nuevos silos
+                ExtendedFloatingActionButton(
+                    onClick = { mostrarModalCrear = true },
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
+                    shape = RoundedCornerShape(14.dp),
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("Nuevo Silo", fontWeight = FontWeight.SemiBold) }
+                )
+            }
         }
     ) { padding ->
 
@@ -67,327 +76,153 @@ fun AdminDashboardScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp)
+                .padding(horizontal = 16.dp)
                 .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = "Administración de silos",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                text = "Supervisa la capacidad y el stock de las sucursales.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-
-            // Banner de API Externa (Open-Meteo via Retrofit)
-            ClimaBanner()
+            ResumenGlobalCard(silos)
 
             GraficoBarrasSilos(silos)
 
-            Text(
-                text = "Sucursales y Granjas",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-
-            if (silos.isEmpty()) {
-                Text("Todavía no hay silos registrados.")
+            // Sección de Reportes y Mejoras (Jefatura redacta, Supervisor recibe actualización)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                EncabezadoSeccion(
+                    titulo = "Reportes y Mejoras",
+                    subtitulo = if (esJefatura) {
+                        "Documentos enviados a Supervisión y Mantenimiento"
+                    } else {
+                        "Directrices actualizadas por Jefatura"
+                    }
+                )
             }
 
-            val sucursales = silos.groupBy { it.granjaId }
-
-            sucursales.forEach { (granjaId, silosGranja) ->
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Default.Home,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            Column {
-                                Text(
-                                    "Sucursal Granja #$granjaId",
-                                    fontWeight = FontWeight.Bold
+                    if (reportesJefatura.isEmpty()) {
+                        Text(
+                            text = "Sin reportes o mejoras publicados aún.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        reportesJefatura.forEach { nota ->
+                            Row(verticalAlignment = Alignment.Top) {
+                                Icon(
+                                    Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .padding(top = 2.dp)
                                 )
-
+                                Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    "${silosGranja.size} silos asignados",
-                                    style = MaterialTheme.typography.bodySmall
+                                    text = nota,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
-
-                        Text(
-                            text = "${silosGranja.sumOf { it.cantidadDisponible }.toInt()} Kg",
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
                     }
                 }
             }
-        }
-    }
 
-    if (mostrarModalCrear) {
-        DialogoNuevoSilo(
-            onDismiss = {
-                mostrarModalCrear = false
-            },
-            onConfirm = { nuevoSilo ->
-                onAgregarSilo(nuevoSilo)
-                mostrarModalCrear = false
-            }
-        )
-    }
-}
-
-@Composable
-fun GraficoBarrasSilos(silos: List<SiloEntity>) {
-
-    Card(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp)
-        ) {
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    Icons.Default.DateRange,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    "Comparativo de Capacidad (%)",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
+            EncabezadoSeccion(
+                titulo = "Sucursales y Granjas",
+                subtitulo = if (esJefatura) "Auditoría consolidada por planta" else "Gestión operativa y edición de silos"
+            )
 
             if (silos.isEmpty()) {
-                Text("No existen datos para mostrar.")
-            } else {
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(140.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.Bottom
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                 ) {
+                    Text(
+                        text = "Sin silos registrados.",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            } else {
+                val sucursales = silos.groupBy { it.granjaId }
+                sucursales.forEach { (granjaId, silosGranja) ->
+                    TarjetaSucursal(granjaId = granjaId, silosGranja = silosGranja)
+                }
+            }
 
-                    silos.forEach { silo ->
-
-                        val altoPorcentaje =
-                            (silo.porcentajeLlenado / 100.0)
-                                .toFloat()
-                                .coerceIn(0f, 1f)
-
-                        val colorBarra = when {
-                            silo.porcentajeLlenado < 20.0 ->
-                                Color(0xFFC62828)
-
-                            silo.porcentajeLlenado <= 30.0 ->
-                                Color(0xFFF57C00)
-
-                            else ->
-                                Color(0xFF2E7D32)
-                        }
-
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Bottom,
-                            modifier = Modifier.fillMaxHeight()
+            // Acceso rápido a edición de silos individuales para Supervisor
+            if (!esJefatura && silos.isNotEmpty()) {
+                EncabezadoSeccion(
+                    titulo = "Control Directo de Silos",
+                    subtitulo = "Selecciona un silo para editar o ajustar stock"
+                )
+                silos.forEach { silo ->
+                    OutlinedCard(
+                        onClick = { onSiloClick(silo) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-
                             Text(
-                                "${silo.porcentajeLlenado.toInt()}%",
-                                style = MaterialTheme.typography.labelSmall
+                                text = "Silo #${silo.id} · ${silo.tipoAlimento}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
                             )
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            Box(
-                                modifier = Modifier
-                                    .width(28.dp)
-                                    .fillMaxHeight(altoPorcentaje)
-                                    .clip(
-                                        RoundedCornerShape(
-                                            topStart = 6.dp,
-                                            topEnd = 6.dp
-                                        )
-                                    )
-                                    .background(colorBarra)
-                            )
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
                             Text(
-                                "S-${silo.id}",
-                                style = MaterialTheme.typography.labelSmall,
+                                text = "Editar (${silo.porcentajeLlenado.toInt()}%)",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
                     }
                 }
             }
+
+            Spacer(modifier = Modifier.height(76.dp))
         }
     }
-}
 
-@Composable
-fun DialogoNuevoSilo(
-    onDismiss: () -> Unit,
-    onConfirm: (SiloEntity) -> Unit
-) {
-
-    var granjaIdText by remember { mutableStateOf("") }
-    var capacidadText by remember { mutableStateOf("") }
-    var tipoAlimentoText by remember { mutableStateOf("") }
-    var errorMensaje by remember { mutableStateOf<String?>(null) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-
-        title = {
-            Text("Registrar Nuevo Silo")
-        },
-
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-
-                OutlinedTextField(
-                    value = granjaIdText,
-                    onValueChange = {
-                        granjaIdText = it
-                        errorMensaje = null
-                    },
-                    label = {
-                        Text("ID Sucursal / Granja")
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Number
-                    ),
-                    singleLine = true
-                )
-
-                OutlinedTextField(
-                    value = capacidadText,
-                    onValueChange = {
-                        capacidadText = it
-                        errorMensaje = null
-                    },
-                    label = {
-                        Text("Capacidad Total (Kg)")
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Decimal
-                    ),
-                    singleLine = true
-                )
-
-                OutlinedTextField(
-                    value = tipoAlimentoText,
-                    onValueChange = {
-                        tipoAlimentoText = it
-                        errorMensaje = null
-                    },
-                    label = {
-                        Text("Tipo de Alimento")
-                    },
-                    singleLine = true
-                )
-
-                errorMensaje?.let {
-                    Text(
-                        text = it,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+    if (mostrarModalCrear && !esJefatura) {
+        DialogoNuevoSilo(
+            onDismiss = { mostrarModalCrear = false },
+            onConfirm = { nuevoSilo ->
+                onAgregarSilo(nuevoSilo)
+                mostrarModalCrear = false
             }
-        },
+        )
+    }
 
-        confirmButton = {
-            Button(
-                onClick = {
-
-                    val granjaId = granjaIdText.toIntOrNull()
-                    val capacidad = capacidadText
-                        .replace(",", ".")
-                        .toDoubleOrNull()
-
-                    val alimento = tipoAlimentoText.trim()
-
-                    when {
-                        granjaId == null || granjaId <= 0 -> {
-                            errorMensaje = "Ingresa un ID de granja válido."
-                        }
-
-                        capacidad == null || capacidad <= 0 -> {
-                            errorMensaje = "Ingresa una capacidad mayor que cero."
-                        }
-
-                        alimento.isBlank() -> {
-                            errorMensaje = "Ingresa el tipo de alimento."
-                        }
-
-                        else -> {
-
-                            val nuevoSilo = SiloEntity(
-                                granjaId = granjaId,
-                                capacidadTotal = capacidad,
-                                cantidadDisponible = 0.0,
-                                porcentajeLlenado = 0.0,
-                                tipoAlimento = alimento,
-                                estado = "Crítico"
-                            )
-
-                            onConfirm(nuevoSilo)
-                        }
-                    }
-                }
-            ) {
-                Text("Crear Silo")
+    if (mostrarModalObservacion && esJefatura) {
+        DialogoNuevaObservacion(
+            onDismiss = { mostrarModalObservacion = false },
+            onConfirm = { nuevaNota ->
+                onAgregarReporteJefatura(nuevaNota)
+                mostrarModalObservacion = false
             }
-        },
-
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancelar")
-            }
-        }
-    )
+        )
+    }
 }

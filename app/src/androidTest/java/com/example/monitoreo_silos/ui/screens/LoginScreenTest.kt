@@ -41,9 +41,7 @@ class LoginScreenTest {
             LoginScreen(
                 authViewModel = viewModel,
                 onLoginSuccess = {},
-                onNavigateToRegister = {},
-                onNavigateToCamara = {},
-                onNavigateToPruebaScreen = {}
+                onNavigateToRegister = {}
             )
         }
 
@@ -58,8 +56,6 @@ class LoginScreenTest {
         // Verify action button & navigation links
         composeTestRule.onNodeWithText("INGRESAR").assertIsDisplayed()
         composeTestRule.onNodeWithText("¿No tienes cuenta? Regístrate").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Abrir cámara").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Prueba").assertIsDisplayed()
     }
 
     @Test
@@ -70,9 +66,7 @@ class LoginScreenTest {
             LoginScreen(
                 authViewModel = viewModel,
                 onLoginSuccess = {},
-                onNavigateToRegister = {},
-                onNavigateToCamara = {},
-                onNavigateToPruebaScreen = {}
+                onNavigateToRegister = {}
             )
         }
 
@@ -96,9 +90,7 @@ class LoginScreenTest {
             LoginScreen(
                 authViewModel = viewModel,
                 onLoginSuccess = {},
-                onNavigateToRegister = {},
-                onNavigateToCamara = {},
-                onNavigateToPruebaScreen = {}
+                onNavigateToRegister = {}
             )
         }
 
@@ -111,8 +103,6 @@ class LoginScreenTest {
     @Test
     fun loginScreen_triggersNavigationCallbacksOnTextClick() {
         var registerNavigated = false
-        var cameraNavigated = false
-        var pruebaNavigated = false
 
         val viewModel = createFakeViewModel()
 
@@ -120,20 +110,12 @@ class LoginScreenTest {
             LoginScreen(
                 authViewModel = viewModel,
                 onLoginSuccess = {},
-                onNavigateToRegister = { registerNavigated = true },
-                onNavigateToCamara = { cameraNavigated = true },
-                onNavigateToPruebaScreen = { pruebaNavigated = true }
+                onNavigateToRegister = { registerNavigated = true }
             )
         }
 
         composeTestRule.onNodeWithText("¿No tienes cuenta? Regístrate").performClick()
         assertTrue("Register callback should be called", registerNavigated)
-
-        composeTestRule.onNodeWithText("Abrir cámara").performClick()
-        assertTrue("Camera callback should be called", cameraNavigated)
-
-        composeTestRule.onNodeWithText("Prueba").performClick()
-        assertTrue("Prueba callback should be called", pruebaNavigated)
     }
 
     @Test
@@ -146,9 +128,7 @@ class LoginScreenTest {
             LoginScreen(
                 authViewModel = viewModel,
                 onLoginSuccess = {},
-                onNavigateToRegister = {},
-                onNavigateToCamara = {},
-                onNavigateToPruebaScreen = {}
+                onNavigateToRegister = {}
             )
         }
 
