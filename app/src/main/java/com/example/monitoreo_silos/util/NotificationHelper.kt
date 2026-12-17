@@ -1,43 +1,54 @@
 package com.example.monitoreo_silos.util
 
+import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
-import com.example.monitoreo_silos.R
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 
-class NotificationHelper(private val context: Context) {
-    private val channelId = "silos_alerts_channel"
+object NotificacionHelper {
 
-    init {
-        createNotificationChannel()
-    }
+    private const val CHANNEL_ID = "alertas_silos_channel"
+    private const val CHANNEL_NAME = "Alertas Críticas de Silos"
+    private const val CHANNEL_DESC = "Notificaciones cuando un silo cae bajo el umbral crítico (< 15%)"
 
-    private fun createNotificationChannel() {
+    fun crearCanalNotificaciones(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val name = "Alertas de Silos"
-            val descriptionText = "Notificaciones de nivel crítico de alimento"
             val importance = NotificationManager.IMPORTANCE_HIGH
-            val channel = NotificationChannel(channelId, name, importance).apply {
-                description = descriptionText
+            val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
+                description = CHANNEL_DESC
             }
-            val notificationManager: NotificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
         }
     }
 
-    fun enviarAlertaSiloCritico(siloId: Int, nombreGranja: String, nivelActual: Double) {
-        val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(android.R.drawable.stat_notify_error)
-            .setContentTitle("⚠️ ALERTA CRÍTICA: Silo #$siloId")
-            .setContentText("En $nombreGranja el nivel bajó a ${nivelActual.toInt()} kg (Menos del 20%)")
+    fun mostrarAlertaCritica(context: Context, siloId: Int, tipoAlimento: String, porcentaje: Double) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val tienePermiso = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!tienePermiso) {
+                android.util.Log.e("NOTIFICACION", "Permiso POST_NOTIFICATIONS denegado")
+                return
+            }
+        }
+
+        crearCanalNotificaciones(context)
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_warning)
+            .setContentTitle("⚠️ Alerta Crítica: SILO-$siloId")
+            .setContentText("$tipoAlimento bajo mínimo (${porcentaje.toInt()}% disponible).")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL) // <-- Fuerza banner flotante (Heads-up)
             .setAutoCancel(true)
 
-        val notificationManager =
-            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.notify(siloId, builder.build())
+        NotificationManagerCompat.from(context).notify(siloId, builder.build())
     }
 }

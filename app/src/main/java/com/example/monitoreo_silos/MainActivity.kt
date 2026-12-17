@@ -14,12 +14,24 @@ import com.example.monitoreo_silos.ui.theme.MonitoreoSilosTheme
 import com.example.monitoreo_silos.ui.viewmodel.AuthViewModel
 import com.example.monitoreo_silos.ui.viewmodel.FormMovimientoViewModel
 import com.example.monitoreo_silos.ui.viewmodel.SiloViewModel
+import com.example.monitoreo_silos.util.NotificacionHelper
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NotificacionHelper.crearCanalNotificaciones(this)
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1001)
+            }
+        }
+
+
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -76,6 +88,8 @@ class MainActivity : ComponentActivity() {
                     formMovimientoViewModel = formMovimientoViewModel
                 )
             }
+
         }
+
     }
 }

@@ -1,6 +1,8 @@
 package com.example.monitoreo_silos.ui.screens
 
 import android.net.Uri
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -18,12 +20,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.monitoreo_silos.data.local.SiloEntity
 import com.example.monitoreo_silos.ui.components.SeccionEvidenciaFoto
 import com.example.monitoreo_silos.ui.viewmodel.FormMovimientoViewModel
+import com.example.monitoreo_silos.util.NotificacionHelper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,12 +38,18 @@ fun FormMovimientoScreen(
 ) {
     val formState by viewModel.formState.collectAsState()
     var fotoEvidenciaUri by remember { mutableStateOf<Uri?>(null) }
+    val context = LocalContext.current
 
     // Retorno automático tras registro exitoso
     LaunchedEffect(formState.isSuccess) {
         if (formState.isSuccess) {
             onGuardarExitoso()
         }
+    }
+
+    // Reiniciar formulario al abrir un silo
+    LaunchedEffect(silo.id) {
+        viewModel.iniciarFormulario(silo.id)
     }
 
     Scaffold(
@@ -186,11 +196,6 @@ fun FormMovimientoScreen(
                 }
             )
 
-            // REINICIAR FORMULARIO AL ABRIR UN SILO
-            LaunchedEffect(silo.id) {
-                viewModel.iniciarFormulario(silo.id)
-            }
-
             Spacer(modifier = Modifier.height(12.dp))
 
             // Botón de Envío con Animación de Retroalimentación Visual
@@ -200,7 +205,42 @@ fun FormMovimientoScreen(
                 exit = fadeOut() + shrinkVertically()
             ) {
                 Button(
-                    onClick = { viewModel.guardarMovimiento(silo.id) },
+                    onClick = {
+                        // Calcular el nuevo nivel antes de guardar
+                        val cantidad = formState.cantidadText.toDoubleOrNull() ?: 0.0
+                        val nuevaCantidad = if (formState.tipoMovimiento == "Carga") {
+                            silo.cantidadDisponible + cantidad
+                        } else {
+                            (silo.cantidadDisponible - cantidad).coerceAtLeast(0.0)
+                        }
+                        val nuevoPorcentaje = if (silo.capacidadTotal > 0) {
+                            (nuevaCantidad / silo.capacidadTotal) * 100.0
+                        } else {
+                            0.0
+                        }
+
+                        Log.d(
+                            "NOTIFICACION",
+                            "Tipo=${formState.tipoMovimiento}, NuevaCant=$nuevaCantidad, Porc=$nuevoPorcentaje"
+                        )
+
+                        // Disparar notificación nativa si cae bajo 15%
+                        if (nuevoPorcentaje < 15.0) {
+                            NotificacionHelper.mostrarAlertaCritica(
+                                context = context,
+                                siloId = silo.id,
+                                tipoAlimento = silo.tipoAlimento,
+                                porcentaje = nuevoPorcentaje
+                            )
+                            Toast.makeText(
+                                context,
+                                "⚠️ ALERTA: SILO-${silo.id} en nivel crítico (${nuevoPorcentaje.toInt()}%)",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+
+                        viewModel.guardarMovimiento(silo.id)
+                    },
                     enabled = formState.isFormValid,
                     modifier = Modifier
                         .fillMaxWidth()
