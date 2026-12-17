@@ -11,8 +11,20 @@ class AuthRepository(private val userDao: UserDao) {
 
     suspend fun register(user: UserEntity): Boolean {
         val existing = userDao.getUserByUsername(user.username)
-        if (existing != null) return false // El usuario ya existe
+        if (existing != null) return false
         userDao.insertUser(user)
         return true
+    }
+
+    // EFT: Recuperar contraseña verificando que el usuario exista
+    suspend fun recoverPassword(username: String, newPassword: String): Boolean {
+        val existing = userDao.getUserByUsername(username) ?: return false
+        return userDao.updatePassword(existing.username, newPassword) > 0
+    }
+
+    // EFT: Actualizar perfil del usuario actual
+    suspend fun updateProfile(username: String, newNombre: String, newPassword: String): UserEntity? {
+        val updated = userDao.updateProfile(username, newNombre, newPassword)
+        return if (updated > 0) userDao.getUserByUsername(username) else null
     }
 }

@@ -1,5 +1,6 @@
 package com.example.monitoreo_silos.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -36,6 +38,13 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
 
+    // Estado para el diálogo de recuperación de contraseña
+    var showRecoverDialog by remember { mutableStateOf(false) }
+    var recoverUser by remember { mutableStateOf("") }
+    var recoverNewPass by remember { mutableStateOf("") }
+    var recoverMsg by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+
     // Fondo con Gradiente Agrícola / Industrial
     Box(
         modifier = Modifier
@@ -43,7 +52,7 @@ fun LoginScreen(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFF1B5E20), // Verde Oscuro
+                        Color(0xFF1B5E20),
                         Color(0xFF2E7D32),
                         Color(0xFF003300)
                     )
@@ -51,7 +60,6 @@ fun LoginScreen(
             ),
         contentAlignment = Alignment.Center
     ) {
-        // Tarjeta Principal Elevada
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
@@ -69,7 +77,6 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Ícono / Insignia de Cabecera
                 Box(
                     modifier = Modifier
                         .size(70.dp)
@@ -99,27 +106,21 @@ fun LoginScreen(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                // Campo Usuario con Ícono
                 OutlinedTextField(
                     value = username,
                     onValueChange = { username = it },
                     label = { Text("Usuario") },
-                    leadingIcon = {
-                        Icon(Icons.Default.Person, contentDescription = null)
-                    },
+                    leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Campo Contraseña con Ícono y Ojo de Visibilidad
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
                     label = { Text("Contraseña") },
-                    leadingIcon = {
-                        Icon(Icons.Default.Lock, contentDescription = null)
-                    },
+                    leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = { showPassword = !showPassword }) {
                             Icon(
@@ -135,7 +136,6 @@ fun LoginScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                // Manejo de Error
                 authViewModel.errorMessage?.let { error ->
                     Text(
                         text = error,
@@ -144,9 +144,8 @@ fun LoginScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(4.dp))
 
-                // Botón Ingresar con tu Callback
                 Button(
                     onClick = { authViewModel.login(username, password, onLoginSuccess) },
                     modifier = Modifier
@@ -161,7 +160,22 @@ fun LoginScreen(
                     )
                 }
 
-                // Navegación a Registro
+                // EFT: Enlace de Recuperación de Contraseña
+                TextButton(
+                    onClick = {
+                        recoverUser = username
+                        recoverNewPass = ""
+                        recoverMsg = null
+                        showRecoverDialog = true
+                    }
+                ) {
+                    //EFT: Mensaje de enlace de recuperación de contraseña
+                    Text(
+                        text = "¿Olvidaste tu contraseña?",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
                 TextButton(onClick = onNavigateToRegister) {
                     Text(
                         text = "¿No tienes cuenta? Regístrate",
@@ -171,5 +185,60 @@ fun LoginScreen(
                 }
             }
         }
+    }
+
+    // EFT: Diálogo Modal de Recuperación de Contraseña
+    if (showRecoverDialog) {
+        AlertDialog(
+            onDismissRequest = { showRecoverDialog = false },
+            title = { Text("Recuperar Contraseña") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = recoverUser,
+                        onValueChange = { recoverUser = it },
+                        label = { Text("Nombre de usuario") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = recoverNewPass,
+                        onValueChange = { recoverNewPass = it },
+                        label = { Text("Nueva contraseña") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    recoverMsg?.let { msg ->
+                        Text(
+                            text = msg,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        authViewModel.recoverPassword(recoverUser, recoverNewPass) { ok, msg ->
+                            if (ok) {
+                                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                showRecoverDialog = false
+                            } else {
+                                recoverMsg = msg
+                            }
+                        }
+                    }
+                ) {
+                    Text("Restablecer")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRecoverDialog = false }) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }

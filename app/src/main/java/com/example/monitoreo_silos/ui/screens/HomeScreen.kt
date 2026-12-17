@@ -37,12 +37,15 @@ fun HomeScreen(
     onSiloClick: (SiloEntity) -> Unit,
     onRegistrarCargaRapida: (SiloEntity) -> Unit = {},
     onCameraClick: () -> Unit,
+    onActualizarPerfil: (String, String, (Boolean, String) -> Unit) -> Unit = { _, _, _ -> }, // <-- NUEVO
     onCerrarSesion: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val esMantenimiento = rol == "MANTENIMIENTO"
     var mostrarModalIncidencia by remember { mutableStateOf(false) }
+    var mostrarModalPerfil by remember { mutableStateOf(false) } // <-- NUEVO
     var incidenciaEnviada by remember { mutableStateOf<String?>(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current // <-- NUEVO
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -94,6 +97,30 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(top = 12.dp, bottom = 28.dp)
                     ) {
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Sesión: $usuario ($rol)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                TextButton(
+                                    onClick = { mostrarModalPerfil = true },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                                ) {
+                                    Text(
+                                        text = "Editar perfil",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+
                         // 1. Panel diferenciado según el rol en sesión
                         item {
                             if (esMantenimiento) {
@@ -233,6 +260,18 @@ fun HomeScreen(
             onConfirm = { descripcion ->
                 incidenciaEnviada = descripcion
                 mostrarModalIncidencia = false
+            }
+        )
+    }
+    if (mostrarModalPerfil) {
+        DialogoEditarPerfil(
+            nombreActual = usuario,
+            onDismiss = { mostrarModalPerfil = false },
+            onConfirm = { nuevoNombre, nuevaClave ->
+                onActualizarPerfil(nuevoNombre, nuevaClave) { ok, msg ->
+                    android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                    if (ok) mostrarModalPerfil = false
+                }
             }
         )
     }
@@ -518,4 +557,48 @@ fun BadgeEstado(
             softWrap = false
         )
     }
+}
+@Composable
+private fun DialogoEditarPerfil(
+    nombreActual: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String, String) -> Unit
+) {
+    var nombre by remember { mutableStateOf(nombreActual) }
+    var nuevaClave by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Modificar Perfil", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = nombre,
+                    onValueChange = { nombre = it },
+                    label = { Text("Nombre completo") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = nuevaClave,
+                    onValueChange = { nuevaClave = it },
+                    label = { Text("Nueva contraseña (mín. 4 caracteres)") },
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { onConfirm(nombre, nuevaClave) },
+                enabled = nombre.isNotBlank() && nuevaClave.length >= 4
+            ) {
+                Text("Guardar Cambios")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar") }
+        }
+    )
 }

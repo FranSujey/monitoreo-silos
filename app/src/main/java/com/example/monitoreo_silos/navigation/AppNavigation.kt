@@ -133,8 +133,9 @@ fun AppNavigation(
                     authViewModel.logout()
                     navController.navigate(Screen.Login.route) {
                         popUpTo(navController.graph.id) { inclusive = true }
-                        launchSingleTop = true
-                    }
+                        launchSingleTop = true }},
+                onActualizarPerfil = { nuevoNombre, nuevaClave, onResult ->
+                    authViewModel.updateProfile(nuevoNombre, nuevaClave, onResult)
                 }
             )
         }

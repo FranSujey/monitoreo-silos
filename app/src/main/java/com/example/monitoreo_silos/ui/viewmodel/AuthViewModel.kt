@@ -41,6 +41,48 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         }
     }
 
+    // EFT: Recuperación de contraseña
+    fun recoverPassword(
+        username: String,
+        newPassword: String,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        if (username.isBlank() || newPassword.length < 4) {
+            onResult(false, "Ingresa un usuario válido y una clave de al menos 4 caracteres")
+            return
+        }
+        viewModelScope.launch {
+            val ok = repository.recoverPassword(username.trim(), newPassword)
+            if (ok) {
+                onResult(true, "Contraseña actualizada correctamente")
+            } else {
+                onResult(false, "El usuario no existe")
+            }
+        }
+    }
+
+    // EFT: Modificación de perfil
+    fun updateProfile(
+        newNombre: String,
+        newPassword: String,
+        onResult: (Boolean, String) -> Unit
+    ) {
+        val user = currentUser ?: return
+        if (newNombre.isBlank() || newPassword.length < 4) {
+            onResult(false, "El nombre no puede estar vacío y la clave debe tener al menos 4 caracteres")
+            return
+        }
+        viewModelScope.launch {
+            val updated = repository.updateProfile(user.username, newNombre.trim(), newPassword)
+            if (updated != null) {
+                currentUser = updated
+                onResult(true, "Perfil actualizado")
+            } else {
+                onResult(false, "No se pudo actualizar el perfil")
+            }
+        }
+    }
+
     fun logout() {
         currentUser = null
     }
