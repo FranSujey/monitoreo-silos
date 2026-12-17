@@ -1,5 +1,5 @@
 ```bash
-# Monitoreo de Alimento en Silos - App Android
+# Monitoreo de Alimento en Silos (backend) - App Android
 
 Proyecto correspondiente a la asignatura **DSY1105 · Desarrollo de Aplicaciones Móviles** (Duoc UC - Sede Melipilla).
 
@@ -106,6 +106,5 @@ echo "=== Proceso finalizado ==="
 ```
 
 ```bash
-Al terminar, revisa en GitHub (`[https://github.com/FranSujey/monitoreo-silos](https://github.com/FranSujey/monitoreo-silos)`) que tanto la rama `gamma` como la rama `backend` muestren el último commit recién subido.
 
 ```
